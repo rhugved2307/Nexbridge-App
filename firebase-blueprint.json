@@ -1,0 +1,559 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public and collaboration-safe user profile without private contact PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["student", "teacher", "faculty", "investor", "admin"] },
+        "requestedRole": { "type": "string", "enum": ["student", "teacher", "faculty", "investor", "admin"] },
+        "scopedRoles": { "type": "array", "description": "Up to 7 scoped ecosystem roles." },
+        "platformRole": { "type": "string", "enum": ["user", "platform_admin"] },
+        "approvalStatus": { "type": "string", "enum": ["approved", "pending", "suspended"] },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "institutionName": { "type": "string", "maxLength": 160 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "year": { "type": "string", "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 800 },
+        "skills": { "type": "array", "description": "Up to 15 skill tags." },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "portfolioUrl": { "type": "string", "maxLength": 300 },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "linkedinUrl": { "type": "string", "maxLength": 300 },
+        "firmName": { "type": "string", "maxLength": 160 },
+        "expertise": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "requestedRole", "approvalStatus", "skills", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Strictly isolated PII document stored under users/{userId}/private/info.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator registry entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Institution": {
+      "title": "Institution",
+      "description": "Verified or pending academic institution or incubator.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "domain": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 100 },
+        "country": { "type": "string", "maxLength": 100 },
+        "verified": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "verified", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Academic department within an institution.",
+      "type": "object",
+      "properties": {
+        "institutionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "code": { "type": "string", "maxLength": 24 },
+        "headUid": { "type": "string", "maxLength": 128 },
+        "headName": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["institutionId", "name", "createdAt", "updatedAt"]
+    },
+    "InstitutionMembership": {
+      "title": "InstitutionMembership",
+      "description": "Multi-tenant user membership scoped to an institution.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "institutionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionName": { "type": "string", "maxLength": 160 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "scopedRole": { "type": "string", "enum": ["student", "teacher", "faculty", "institution_admin", "mentor", "developer", "investor"] },
+        "status": { "type": "string", "enum": ["active", "pending", "revoked"] },
+        "verifiedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "institutionId", "institutionName", "scopedRole", "status", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Core innovation project workspace and public pitch record.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "detailedDescription": { "type": "string", "minLength": 10, "maxLength": 6000 },
+        "category": { "type": "string", "maxLength": 80 },
+        "stage": { "type": "string", "enum": ["Idea", "Planning", "In Progress", "Under Review", "Completed", "Archived"] },
+        "visibility": { "type": "string", "enum": ["private", "institution", "public", "selected_investors"] },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "institutionName": { "type": "string", "maxLength": 160 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "departmentName": { "type": "string", "maxLength": 120 },
+        "mentorId": { "type": "string", "maxLength": 128 },
+        "mentorName": { "type": "string", "maxLength": 120 },
+        "memberIds": { "type": "array", "description": "Bounded <= 15 UIDs synced with members subcollection." },
+        "sharedInvestorIds": { "type": "array", "description": "Bounded <= 20 investor UIDs for selected_investors visibility." },
+        "techStack": { "type": "array", "description": "Bounded <= 15 technologies." },
+        "requiredSkills": { "type": "array", "description": "Bounded <= 15 skills." },
+        "objectives": { "type": "string", "maxLength": 2000 },
+        "expectedOutcomes": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "repoUrl": { "type": "string", "maxLength": 300 },
+        "liveUrl": { "type": "string", "maxLength": 300 },
+        "pitchProblem": { "type": "string", "maxLength": 2000 },
+        "pitchSolution": { "type": "string", "maxLength": 2000 },
+        "pitchMarket": { "type": "string", "maxLength": 2000 },
+        "pitchBusinessModel": { "type": "string", "maxLength": 2000 },
+        "pitchRoadmap": { "type": "string", "maxLength": 2000 },
+        "startDate": { "type": "string", "maxLength": 32 },
+        "targetDate": { "type": "string", "maxLength": 32 },
+        "progressPercent": { "type": "integer" },
+        "bookmarkCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "shortDescription", "detailedDescription", "category", "stage", "visibility", "approvalStatus", "ownerId", "ownerName", "memberIds", "techStack", "requiredSkills", "progressPercent", "bookmarkCount", "createdAt", "updatedAt"]
+    },
+    "PublicProjectIndex": {
+      "title": "PublicProjectIndex",
+      "description": "Sanitized public discovery projection excluding confidential files, messages, PII, and internal grades.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "category": { "type": "string", "maxLength": 80 },
+        "stage": { "type": "string", "enum": ["Idea", "Planning", "In Progress", "Under Review", "Completed", "Archived"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "approvalStatus": { "type": "string", "enum": ["approved"] },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "institutionName": { "type": "string", "maxLength": 160 },
+        "techStack": { "type": "array" },
+        "requiredSkills": { "type": "array" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "progressPercent": { "type": "integer" },
+        "bookmarkCount": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "shortDescription", "category", "stage", "visibility", "approvalStatus", "ownerId", "ownerName", "techStack", "requiredSkills", "progressPercent", "bookmarkCount", "updatedAt"]
+    },
+    "ProjectMember": {
+      "title": "ProjectMember",
+      "description": "Membership record under projects/{projectId}/members/{memberId} with granular ABAC permissions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "memberRole": { "type": "string", "enum": ["owner", "contributor", "mentor"] },
+        "skills": { "type": "array" },
+        "permissions": { "type": "object" },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "memberRole", "joinedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Project task inside projects/{projectId}/tasks/{taskId}.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "review", "done"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "assigneeId": { "type": "string", "maxLength": 128 },
+        "assigneeName": { "type": "string", "maxLength": 120 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "status", "priority", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Milestone": {
+      "title": "Milestone",
+      "description": "Project milestone under projects/{projectId}/milestones/{milestoneId}.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["upcoming", "in_progress", "completed"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "dueDate", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "ProjectFile": {
+      "title": "ProjectFile",
+      "description": "Uploaded file metadata under projects/{projectId}/files/{fileId}.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileType": { "type": "string", "maxLength": 120 },
+        "sizeBytes": { "type": "integer" },
+        "storagePath": { "type": "string", "maxLength": 400 },
+        "downloadUrl": { "type": "string", "maxLength": 1000 },
+        "uploadedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploadedByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "name", "fileType", "sizeBytes", "downloadUrl", "uploadedBy", "uploadedByName", "createdAt"]
+    },
+    "ProjectDiscussion": {
+      "title": "ProjectDiscussion",
+      "description": "Discussion comment under projects/{projectId}/discussions/{commentId}.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorRole": { "type": "string", "maxLength": 40 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "authorId", "authorName", "authorRole", "body", "createdAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Academic/milestone submission under projects/{projectId}/submissions/{submissionId}.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submittedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submittedByName": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "deliverableUrl": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "evaluated"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "submittedBy", "submittedByName", "summary", "status", "createdAt", "updatedAt"]
+    },
+    "Evaluation": {
+      "title": "Evaluation",
+      "description": "Teacher/faculty evaluation under projects/{projectId}/evaluations/{evaluationId}.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submissionId": { "type": "string", "maxLength": 128 },
+        "evaluatorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "evaluatorName": { "type": "string", "maxLength": 120 },
+        "grade": { "type": "string", "maxLength": 20 },
+        "score": { "type": "integer" },
+        "feedback": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "recommendation": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "evaluatorId", "evaluatorName", "grade", "score", "feedback", "createdAt"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Named project team record.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectTitle": { "type": "string", "maxLength": 160 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberIds": { "type": "array" },
+        "description": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "projectId", "ownerId", "memberIds", "createdAt", "updatedAt"]
+    },
+    "CollaborationRequest": {
+      "title": "CollaborationRequest",
+      "description": "Team invite or student join request.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectTitle": { "type": "string", "maxLength": 160 },
+        "fromUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "maxLength": 120 },
+        "toUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["invite", "join_request"] },
+        "message": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "projectTitle", "fromUid", "fromName", "toUid", "toName", "type", "status", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Direct, team, or project messaging thread.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "team", "project"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "participantIds": { "type": "array", "description": "Bounded <= 20 participant UIDs." },
+        "participantNames": { "type": "object" },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastSenderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "title", "participantIds", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Chat message under conversations/{conversationId}/messages/{messageId}.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "senderName", "body", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification record.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 500 },
+        "type": { "type": "string", "enum": ["invite", "evaluation", "meeting", "message", "approval", "system"] },
+        "linkPath": { "type": "string", "maxLength": 200 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "actorUid", "title", "body", "type", "read", "createdAt"]
+    },
+    "InvestorInterest": {
+      "title": "InvestorInterest",
+      "description": "Investor bookmark, watchlist, or pitch request for a project.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectTitle": { "type": "string", "maxLength": 160 },
+        "projectOwnerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "investorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "investorName": { "type": "string", "maxLength": 120 },
+        "investorFirm": { "type": "string", "maxLength": 160 },
+        "bookmarked": { "type": "boolean" },
+        "interestStatus": { "type": "string", "enum": ["watching", "interested", "pitch_requested"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "projectTitle", "projectOwnerId", "investorUid", "investorName", "bookmarked", "interestStatus", "createdAt", "updatedAt"]
+    },
+    "Meeting": {
+      "title": "Meeting",
+      "description": "Mentoring session or investor-founder meeting request.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectTitle": { "type": "string", "maxLength": 160 },
+        "requesterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "maxLength": 120 },
+        "requesterRole": { "type": "string", "maxLength": 40 },
+        "recipientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "proposedDate": { "type": "string", "maxLength": 64 },
+        "agenda": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "meetingLink": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "projectTitle", "requesterUid", "requesterName", "requesterRole", "recipientUid", "recipientName", "proposedDate", "agenda", "status", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Institutional or platform-wide innovation announcement or event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "scope": { "type": "string", "enum": ["global", "institution", "department"] },
+        "institutionId": { "type": "string", "maxLength": 128 },
+        "departmentId": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 120 },
+        "authorRole": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "scope", "authorUid", "authorName", "authorRole", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Reported project or user moderation record.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["project", "user"] },
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetTitle": { "type": "string", "maxLength": 160 },
+        "reporterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved"] },
+        "resolutionNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "targetTitle", "reporterUid", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Privileged action audit trail.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin authorization lookup collection."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public collaboration user profiles."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Strictly owner/admin readable private PII (email, phone)."
+    },
+    "/institutions/{institutionId}": {
+      "schema": { "$ref": "#/entities/Institution" },
+      "description": "Registered institutions and incubators."
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Institutional departments."
+    },
+    "/memberships/{membershipId}": {
+      "schema": { "$ref": "#/entities/InstitutionMembership" },
+      "description": "Multi-tenant user memberships across institutions."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Innovation projects with role and visibility controls."
+    },
+    "/publicProjectIndex/{projectId}": {
+      "schema": { "$ref": "#/entities/PublicProjectIndex" },
+      "description": "Sanitized public discovery projection for approved public projects."
+    },
+    "/projects/{projectId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/ProjectMember" },
+      "description": "Team members belonging to a project."
+    },
+    "/projects/{projectId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Tasks within a project workspace."
+    },
+    "/projects/{projectId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/Milestone" },
+      "description": "Milestones within a project workspace."
+    },
+    "/projects/{projectId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/ProjectFile" },
+      "description": "Project file metadata records."
+    },
+    "/projects/{projectId}/discussions/{commentId}": {
+      "schema": { "$ref": "#/entities/ProjectDiscussion" },
+      "description": "Project discussion comments."
+    },
+    "/projects/{projectId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Project deliverables submitted for teacher/faculty evaluation."
+    },
+    "/projects/{projectId}/evaluations/{evaluationId}": {
+      "schema": { "$ref": "#/entities/Evaluation" },
+      "description": "Official teacher/faculty project evaluations."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Project teams."
+    },
+    "/collaborationRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/CollaborationRequest" },
+      "description": "Invitations and join requests between students and project owners."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Messaging conversation metadata."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Individual messages inside a conversation."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User notifications."
+    },
+    "/investorInterests/{interestId}": {
+      "schema": { "$ref": "#/entities/InvestorInterest" },
+      "description": "Investor bookmarks and interest signals."
+    },
+    "/meetings/{meetingId}": {
+      "schema": { "$ref": "#/entities/Meeting" },
+      "description": "Mentoring and investor meeting requests."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Institutional and global announcements."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Content and project moderation reports."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Privileged system audit log."
+    }
+  }
+}

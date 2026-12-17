@@ -1,0 +1,6 @@
+{
+  "name": "ProjectSphere",
+  "description": "ProjectSphere — Where Ideas Meet Innovation. AI-powered project collaboration and innovation ecosystem connecting students, teachers, faculty, and investors.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
